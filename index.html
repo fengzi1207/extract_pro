@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>解压小乐园 🎈</title>
+<style>
+  :root {
+    --bg1: #FFE29F;
+    --bg2: #FFA99F;
+    --pink: #FF6B9D;
+    --blue: #4ECDC4;
+    --yellow: #FFD93D;
+    --purple: #A78BFA;
+    --ink: #4a3b5c;
+    --card: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+    background: linear-gradient(160deg, var(--bg1), var(--bg2), #FFC3A0);
+    background-size: 300% 300%;
+    animation: bgFlow 12s ease infinite;
+    color: var(--ink);
+    overflow-x: hidden;
+    user-select: none;
+  }
+  @keyframes bgFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ---------- 顶部 ---------- */
+  header {
+    text-align: center;
+    padding: 28px 16px 8px;
+    position: relative;
+    z-index: 2;
+  }
+  header h1 {
+    font-size: 30px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 3px 0 rgba(0,0,0,.12), 0 6px 14px rgba(255,107,157,.4);
+    letter-spacing: 2px;
+  }
+  header p {
+    margin-top: 8px;
+    color: rgba(255,255,255,.95);
+    font-size: 14px;
+    background: rgba(255,255,255,.25);
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+  }
+
+  /* 飘浮装饰 */
+  .float-deco {
+    position: fixed;
+    font-size: 34px;
+    opacity: .5;
+    z-index: 0;
+    animation: floaty 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50% { transform: translateY(-24px) rotate(8deg); }
+  }
+
+  /* ---------- 主内容 ---------- */
+  main {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 10px 16px 60px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 28px;
+    padding: 22px 18px;
+    margin-top: 18px;
+    box-shadow: 0 10px 30px rgba(123, 63, 0, .15);
+    border: 3px solid #fff;
+    position: relative;
+    overflow: hidden;
+  }
+  .card h2 {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card .sub {
+    font-size: 13px;
+    color: #9b8aa6;
+    margin-bottom: 14px;
+  }
+
+  /* 深呼吸 */
+  .breath-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .breath-ball {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #b9f3ff, var(--blue));
+    box-shadow: 0 0 0 0 rgba(78,205,196,.5), 0 12px 24px rgba(78,205,196,.45);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 17px;
+    cursor: pointer;
+    transition: transform 4s ease-in-out, box-shadow 4s ease-in-out;
+    animation: idleWiggle 3s ease-in-out infinite;
+  }
+  @keyframes idleWiggle {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+  .breath-ball.inhale {
+    transform: scale(1.55);
+    box-shadow: 0 0 0 40px rgba(78,205,196,.18), 0 12px 24px rgba(78,205,196,.45);
+  }
+  .breath-tip { margin-top: 14px; font-size: 14px; color: #7b6f8f; min-height: 20px; text-align: center; }
+
+  /* 暴击小怪兽 */
+  .monster-stage {
+    background: linear-gradient(180deg, #E8F7FF, #D6F5F1);
+    border-radius: 20px;
+    height: 210px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    border: 3px dashed #B5EAE4;
+  }
+  .monster {
+    position: absolute;
+    font-size: 64px;
+    cursor: pointer;
+    transition: transform .08s;
+    filter: drop-shadow(0 6px 6px rgba(0,0,0,.15));
+    animation: monsterBob 1.6s ease-in-out infinite;
+  }
+  @keyframes monsterBob {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .monster.hit { animation: hitAnim .4s ease; }
+  @keyframes hitAnim {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.3) rotate(-12deg); }
+    60% { transform: scale(.7) rotate(10deg); opacity: .5; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .hit-num {
+    position: absolute;
+    font-size: 22px;
+    font-weight: 900;
+    color: #FF6B9D;
+    pointer-events: none;
+    animation: hitFloat .7s ease forwards;
+    text-shadow: 0 2px 0 #fff;
+  }
+  @keyframes hitFloat {
+    0% { transform: translateY(0) scale(.6); opacity: 0; }
+    30% { transform: translateY(-14px) scale(1.2); opacity: 1; }
+    100% { transform: translateY(-44px) scale(1); opacity: 0; }
+  }
+  .monster-score {
+    position: absolute; top: 8px; right: 12px;
+    background: var(--yellow);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 13px; font-weight: 800;
+    box-shadow: 0 3px 8px rgba(0,0,0,.12);
+    z-index: 3;
+  }
+  .combo {
+    position: absolute; top: 8px; left: 12px;
+    font-size: 13px; font-weight: 800; color: var(--purple);
+    background: #F3EFFF;
+    border-radius: 999px;
+    padding: 4px 14px;
+    z-index: 3;
+  }
+
+  /* 大喊一声 */
+  .shout-input-wrap { display: flex; gap: 8px; }
+  .shout-input {
+    flex: 1;
+    border: 3px solid #FFD1DC;
+    border-radius: 16px;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    background: #FFF7FA;
+    transition: border-color .2s;
+  }
+  .shout-input:focus { border-color: var(--pink); }
+  .btn {
+    border: none;
+    border-radius: 16px;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 800;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(135deg, var(--pink), #FF9A8B);
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0,0,0,.15);
+    transition: transform .1s, box-shadow .1s;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  .shout-sky {
+    height: 160px;
+    margin-top: 14px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #C2E9FB, #A1C4FD);
+    position: relative;
+    overflow: hidden;
+    border: 3px solid #DFF3FF;
+  }
+  .shout-cloud {
+    position: absolute;
+    background: rgba(255,255,255,.9);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--ink);
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(0,0,0,.1);
+    animation: flyAway 3.5s ease-in forwards;
+  }
+  @keyframes flyAway {
+    0% { transform: translate(0, 60%) scale(.4) rotate(-8deg); opacity: 0; }
+    15% { transform: translate(0, 30%) scale(1.1) rotate(3deg); opacity: 1; }
+    100% { transform: translate(var(--fx, 220px), -160px) scale(.7) rotate(-14deg); opacity: 0; }
+  }
+
+  /* 泡泡纸 */
+  .bubble-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .bubble {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #ffffff, #CFF3FF 55%, #9FDBF5);
+    box-shadow: inset -3px -4px 8px rgba(0,0,0,.08), inset 3px 4px 8px rgba(255,255,255,.9), 0 3px 6px rgba(0,0,0,.08);
+    cursor: pointer;
+    transition: transform .08s;
+  }
+  .bubble:active { transform: scale(.85); }
+  .bubble.popped {
+    background: radial-gradient(circle at 50% 50%, #EDEDED, #D9D9D9);
+    box-shadow: inset 0 3px 6px rgba(0,0,0,.15);
+    transform: scale(.9);
+    cursor: default;
+  }
+  .bubble-refresh {
+    margin-top: 14px;
+    text-align: center;
+  }
+  .pop-count { text-align: center; font-size: 13px; color: #9b8aa6; margin-top: 10px; font-weight: 700; }
+
+  /* 撕纸/捣蛋区 */
+  .tear-stage {
+    height: 150px;
+    border-radius: 20px;
+    background: repeating-linear-gradient(45deg, #FFF3D6, #FFF3D6 14px, #FFE9B8 14px, #FFE9B8 28px);
+    border: 3px dashed #F5C86B;
+    position: relative;
+    overflow: hidden;
+    cursor: crosshair;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+  }
+  .shred {
+    position: absolute;
+    font-size: 22px;
+    pointer-events: none;
+    animation: shredFall 1.4s ease-in forwards;
+  }
+  @keyframes shredFall {
+    0% { transform: translate(0,0) rotate(0); opacity: 1; }
+    100% { transform: translate(var(--sx, 40px), 170px) rotate(320deg); opacity: 0; }
+  }
+
+  /* 心情签到 */
+  .mood-row { display: flex; justify-content: space-between; gap: 6px; }
+  .mood-btn {
+    flex: 1;
+    background: #F7F3FF;
+    border: 3px solid transparent;
+    border-radius: 18px;
+    padding: 12px 4px;
+    font-size: 26px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .mood-btn span { display: block; font-size: 11px; font-weight: 700; color: #7b6f8f; margin-top: 4px; }
+  .mood-btn:hover { transform: translateY(-3px); }
+  .mood-btn.active {
+    border-color: var(--purple);
+    background: #F1EBFF;
+    transform: translateY(-3px) scale(1.05);
+  }
+  .mood-msg { text-align: center; margin-top: 12px; font-size: 14px; font-weight: 700; color: var(--purple); min-height: 20px; }
+
+  footer {
+    text-align: center;
+    margin-top: 30px;
+    color: rgba(255,255,255,.9);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  footer .heart { color: #fff; font-size: 16px; }
+
+  @media (min-width: 700px) {
+    main { max-width: 560px; }
+    header h1 { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 飘浮装饰 -->
+<div class="float-deco" style="top:8%; left:6%;">🎈</div>
+<div class="float-deco" style="top:14%; right:8%; animation-delay:-2s;">⭐</div>
+<div class="float-deco" style="top:45%; left:3%; animation-delay:-1s;">☁️</div>
+<div class="float-deco" style="top:60%; right:4%; animation-delay:-3s;">🍭</div>
+<div class="float-deco" style="top:85%; left:8%; animation-delay:-4s;">🌈</div>
+
+<header>
+  <h1>解压小乐园 🎪</h1>
+  <p>累了就来玩一会儿，把烦恼统统赶跑～</p>
+</header>
+
+<main>
+
+  <!-- 心情签到 -->
+  <section class="card">
+    <h2>🪞 今天心情如何？</h2>
+    <div class="sub">选一个最贴近此刻的表情吧</div>
+    <div class="mood-row" id="moodRow">
+      <button class="mood-btn" data-msg="哇，太棒啦！保持这份好心情 ✨">😄<span>超好</span></button>
+      <button class="mood-btn" data-msg="不错不错，继续开心下去～ 🌟">🙂<span>还好</span></button>
+      <button class="mood-btn" data-msg="平平淡淡也是福，喝口水歇一歇 🍵">😐<span>一般</span></button>
+      <button class="mood-btn" data-msg="辛苦啦，下面几个游戏专门为你准备的！💪">😫<span>很累</span></button>
+      <button class="mood-btn" data-msg="来！对着小怪兽狠狠暴击发泄一场！👊😡">😡<span>爆炸</span></button>
+    </div>
+    <div class="mood-msg" id="moodMsg"></div>
+  </section>
+
+  <!-- 深呼吸 -->
+  <section class="card">
+    <h2>🫧 跟着泡泡深呼吸</h2>
+    <div class="sub">点击气球开始：吸气 4 秒 → 屏住 4 秒 → 呼气 4 秒</div>
+    <div class="breath-wrap">
+      <div class="breath-ball" id="breathBall">点我开始</div>
+      <div class="breath-tip" id="breathTip">准备好就点一下气球吧</div>
+    </div>
+  </section>
+
+  <!-- 暴击小怪兽 -->
+  <section class="card">
+    <h2>👊 暴击烦恼小怪兽</h2>
+    <div class="sub">点它！狠狠点！烦恼怪兽被打跑就轻松啦</div>
+    <div class="monster-stage" id="monsterStage">
+      <div class="monster-score">🎯 击败：<span id="score">0</span></div>
+      <div class="combo" id="comboTag">连击 x0</div>
+    </div>
+  </section>
+
+  <!-- 大喊一声 -->
+  <section class="card">
+    <h2>📣 大喊一声</h2>
+    <div class="sub">把想吐槽的话写下来，让它随风飞走～</div>
+    <div class="shout-input-wrap">
+      <input class="shout-input" id="shoutInput" type="text" maxlength="30" placeholder="比如：加班退散！甲方再见！(￣^￣)">
+      <button class="btn" id="shoutBtn">喊!</button>
+    </div>
+    <div class="shout-sky" id="shoutSky"></div>
+  </section>
+
+  <!-- 泡泡纸 -->
+  <section class="card">
+    <h2>🫧 捏泡泡纸</h2>
+    <div class="sub">无限供应！戳破的瞬间最解压</div>
+    <div class="bubble-grid" id="bubbleGrid"></div>
+    <div class="pop-count">已戳破 <span id="popTotal">0</span> 个泡泡 🎉</div>
+    <div class="bubble-refresh"><button class="btn" id="refreshBtn">再来一张 🔄</button></div>
+  </section>
+
+  <!-- 碎碎念粉碎机 -->
+  <section class="card">
+    <h2>🚽 烦恼粉碎机</h2>
+    <div class="sub">在下面区域随便乱点，把碎碎念通通搅碎！</div>
+    <div class="tear-stage" id="tearStage">✂️ 点我！点我！</div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="heart">💗</div>
+  忙碌了一天辛苦啦，记得好好吃饭、好好睡觉<br>
+  你已经很努力了，明天也要加油鸭 🦆
+</footer>
+
+<script>
+  /* ============ 音效（WebAudio，无需外部资源） ============ */
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function playPop() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(520 + Math.random() * 300, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + .09);
+    g.gain.setValueAtTime(.35, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .1);
+    o.connect(g).connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + .11);
+  }
+  function playHit() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(180, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(60, ctx.currentTime + .12);
+    g.gain.setValueAtTime(.22, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .13);
+    o.connect(g).connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + .14);
+  }
+  function playWhoosh() {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(200, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + .3);
+    g.gain.setValueAtTime(.15, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .35);
+    o.connect(g).connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + .36);
+  }
+
+  /* ============ 心情签到 ============ */
+  const moodRow = document.getElementById('moodRow');
+  const moodMsg = document.getElementById('moodMsg');
+  moodRow.addEventListener('click', e => {
+    const btn = e.target.closest('.mood-btn'); if (!btn) return;
+    moodRow.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    moodMsg.textContent = btn.dataset.msg;
+    playPop();
+  });
+
+  /* ============ 深呼吸 ============ */
+  const breathBall = document.getElementById('breathBall');
+  const breathTip = document.getElementById('breathTip');
+  let breathing = false;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  breathBall.addEventListener('click', async () => {
+    if (breathing) return;
+    breathing = true;
+    ensureAudio();
+    for (let round = 1; round <= 3; round++) {
+      breathTip.textContent = `第 ${round}/3 轮 · 吸气～ 4 秒 🌬️`;
+      breathBall.textContent = '吸气';
+      breathBall.classList.add('inhale');
+      await wait(4000);
+      breathTip.textContent = `第 ${round}/3 轮 · 屏住呼吸 4 秒 ✋`;
+      breathBall.textContent = '屏住';
+      await wait(4000);
+      breathTip.textContent = `第 ${round}/3 轮 · 慢慢呼气 4 秒 😮‍💨`;
+      breathBall.textContent = '呼气';
+      breathBall.classList.remove('inhale');
+      await wait(4000);
+    }
+    breathTip.textContent = '完成啦！是不是感觉轻松多了？再练一轮也可以哦 💗';
+    breathBall.textContent = '再练一轮';
+    breathing = false;
+  });
+
+  /* ============ 暴击小怪兽 ============ */
+  const monsterStage = document.getElementById('monsterStage');
+  const scoreEl = document.getElementById('score');
+  const comboTag = document.getElementById('comboTag');
+  const monsters = ['👹','👺','🤡','👾','💩','🦠','😈','🌋'];
+  const hitWords = ['咚!','啪!','咻!','砰!','嘿!','哈!','biu!','哐!'];
+  let score = 0, combo = 0, lastHitTime = 0;
+
+  function spawnMonster() {
+    const old = monsterStage.querySelector('.monster');
+    if (old) old.remove();
+    const m = document.createElement('div');
+    m.className = 'monster';
+    m.textContent = monsters[Math.floor(Math.random() * monsters.length)];
+    m.style.left = (10 + Math.random() * 60) + '%';
+    m.style.top = (30 + Math.random() * 40) + '%';
+    monsterStage.appendChild(m);
+  }
+  spawnMonster();
+
+  monsterStage.addEventListener('click', e => {
+    const m = e.target.closest('.monster');
+    const now = Date.now();
+    combo = (now - lastHitTime < 900) ? combo + 1 : 1;
+    lastHitTime = now;
+    comboTag.textContent = '连击 x' + combo;
+
+    if (m) {
+      score++;
+      scoreEl.textContent = score;
+      m.classList.remove('hit');
+      void m.offsetWidth;
+      m.classList.add('hit');
+      playHit();
+      // 飘出打击字
+      const rect = monsterStage.getBoundingClientRect();
+      const num = document.createElement('div');
+      num.className = 'hit-num';
+      num.textContent = hitWords[Math.floor(Math.random() * hitWords.length)];
+      num.style.left = (e.clientX - rect.left - 10 + (Math.random()*20-10)) + 'px';
+      num.style.top = (e.clientY - rect.top - 20) + 'px';
+      monsterStage.appendChild(num);
+      setTimeout(() => num.remove(), 700);
+      if (score % 5 === 0) {
+        comboTag.textContent = `🎉 太强了！已击败 ${score} 只！`;
+      }
+      setTimeout(spawnMonster, 260);
+    } else {
+      playPop();
+    }
+  });
+
+  /* ============ 大喊一声 ============ */
+  const shoutInput = document.getElementById('shoutInput');
+  const shoutBtn = document.getElementById('shoutBtn');
+  const shoutSky = document.getElementById('shoutSky');
+  function doShout() {
+    const text = shoutInput.value.trim();
+    if (!text) {
+      shoutInput.style.borderColor = '#FF6B9D';
+      shoutInput.placeholder = '先写点想喊的话嘛～';
+      setTimeout(() => shoutInput.style.borderColor = '#FFD1DC', 800);
+      return;
+    }
+    const c = document.createElement('div');
+    c.className = 'shout-cloud';
+    c.textContent = '「 ' + text + ' 」💨';
+    c.style.left = (8 + Math.random() * 40) + '%';
+    c.style.top = '55%';
+    c.style.setProperty('--fx', (Math.random() > .5 ? '' : '-') + (160 + Math.random() * 180) + 'px');
+    shoutSky.appendChild(c);
+    setTimeout(() => c.remove(), 3600);
+    shoutInput.value = '';
+    playWhoosh();
+  }
+  shoutBtn.addEventListener('click', doShout);
+  shoutInput.addEventListener('keydown', e => { if (e.key === 'Enter') doShout(); });
+
+  /* ============ 泡泡纸 ============ */
+  const bubbleGrid = document.getElementById('bubbleGrid');
+  const popTotalEl = document.getElementById('popTotal');
+  let popTotal = 0;
+
+  function buildBubbles() {
+    bubbleGrid.innerHTML = '';
+    for (let i = 0; i < 36; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      b.addEventListener('click', () => {
+        if (b.classList.contains('popped')) return;
+        b.classList.add('popped');
+        popTotal++;
+        popTotalEl.textContent = popTotal;
+        playPop();
+        if (popTotal === 100) popTotalEl.textContent = popTotal + ' （一百连击成就达成！🏆）';
+      });
+      bubbleGrid.appendChild(b);
+    }
+  }
+  buildBubbles();
+  document.getElementById('refreshBtn').addEventListener('click', () => {
+    buildBubbles();
+    playWhoosh();
+  });
+
+  /* ============ 烦恼粉碎机 ============ */
+  const tearStage = document.getElementById('tearStage');
+  const shreds = ['✂️','📝','🧾','📄','💥','✨','🌀','🥲','😤'];
+  tearStage.addEventListener('click', e => {
+    const rect = tearStage.getBoundingClientRect();
+    for (let i = 0; i < 4; i++) {
+      const s = document.createElement('div');
+      s.className = 'shred';
+      s.textContent = shreds[Math.floor(Math.random() * shreds.length)];
+      s.style.left = (e.clientX - rect.left - 12 + (Math.random()*40-20)) + 'px';
+      s.style.top = (e.clientY - rect.top - 12) + 'px';
+      s.style.setProperty('--sx', (Math.random() > .5 ? '' : '-') + (30 + Math.random() * 90) + 'px');
+      tearStage.appendChild(s);
+      setTimeout(() => s.remove(), 1400);
+    }
+    playHit();
+    tearStage.style.fontSize = (38 + Math.random() * 10) + 'px';
+    tearStage.style.transform = 'rotate(' + (Math.random() * 6 - 3) + 'deg)';
+    setTimeout(() => tearStage.style.transform = '', 120);
+  });
+</script>
+</body>
+</html>
