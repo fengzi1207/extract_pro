@@ -331,9 +331,105 @@
   }
   footer .heart { color: #fff; font-size: 16px; }
 
+  /* ---------- 解压小管家 ---------- */
+  .buddy {
+    position: fixed;
+    right: 14px;
+    bottom: 18px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .buddy.hidden { display: none; }
+  .buddy-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #FFF6D8, var(--yellow));
+    border: 3px solid #fff;
+    box-shadow: 0 6px 16px rgba(0,0,0,.18);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px;
+    cursor: pointer;
+    pointer-events: auto;
+    animation: buddyBob 2.2s ease-in-out infinite;
+    transition: transform .15s;
+  }
+  .buddy-avatar:active { transform: scale(.88); }
+  @keyframes buddyBob {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .buddy-badge {
+    position: absolute;
+    top: -4px; left: -4px;
+    background: #FF6B9D;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    border-radius: 999px;
+    padding: 2px 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    animation: badgePulse 1s ease-in-out infinite;
+  }
+  @keyframes badgePulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .buddy-chat {
+    width: min(300px, calc(100vw - 40px));
+    background: #fff;
+    border-radius: 20px 20px 6px 20px;
+    border: 3px solid #FFD93D;
+    padding: 14px 16px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.18);
+    pointer-events: auto;
+    animation: chatIn .35s cubic-bezier(.34,1.56,.64,1);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  @keyframes chatIn {
+    0% { transform: translateY(16px) scale(.7); opacity: 0; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .buddy-chat .chat-name {
+    font-size: 11px;
+    font-weight: 900;
+    color: #E0A800;
+    margin-bottom: 4px;
+  }
+  .buddy-chat .chat-text { color: var(--ink); font-weight: 600; }
+  .chat-options { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .chat-opt {
+    border: 2px solid #EDE3FF;
+    background: #F9F6FF;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    color: var(--purple);
+    cursor: pointer;
+    text-align: left;
+    transition: all .12s;
+  }
+  .chat-opt:hover { background: #F1EBFF; border-color: var(--purple); transform: translateX(3px); }
+  .chat-close {
+    position: absolute;
+    top: 6px; right: 10px;
+    border: none; background: none;
+    font-size: 14px; color: #c0b3cd;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .buddy-chat { position: relative; }
+
   @media (min-width: 700px) {
     main { max-width: 560px; }
     header h1 { font-size: 36px; }
+    .buddy { right: 32px; bottom: 28px; }
   }
 </style>
 </head>
@@ -422,6 +518,20 @@
   你已经很努力了，明天也要加油鸭 🦆
 </footer>
 
+<!-- 解压小管家 -->
+<div class="buddy hidden" id="buddy">
+  <div class="buddy-chat" id="buddyChat" style="display:none;">
+    <button class="chat-close" id="buddyClose">✕</button>
+    <div class="chat-name">🐣 解压小管家</div>
+    <div class="chat-text" id="buddyText"></div>
+    <div class="chat-options" id="buddyOptions"></div>
+  </div>
+  <div class="buddy-avatar" id="buddyAvatar">
+    <span class="buddy-badge" id="buddyBadge">!</span>
+    🐣
+  </div>
+</div>
+
 <script>
   /* ============ 音效（WebAudio，无需外部资源） ============ */
   let audioCtx = null;
@@ -502,6 +612,7 @@
     breathTip.textContent = '完成啦！是不是感觉轻松多了？再练一轮也可以哦 💗';
     breathBall.textContent = '再练一轮';
     breathing = false;
+    addActivity(5); // 完成一轮呼吸训练算 5 点
   });
 
   /* ============ 暴击小怪兽 ============ */
@@ -538,6 +649,7 @@
       void m.offsetWidth;
       m.classList.add('hit');
       playHit();
+      addActivity();
       // 飘出打击字
       const rect = monsterStage.getBoundingClientRect();
       const num = document.createElement('div');
@@ -578,6 +690,7 @@
     setTimeout(() => c.remove(), 3600);
     shoutInput.value = '';
     playWhoosh();
+    addActivity(3); // 喊一嗓子算 3 点活跃度
   }
   shoutBtn.addEventListener('click', doShout);
   shoutInput.addEventListener('keydown', e => { if (e.key === 'Enter') doShout(); });
@@ -598,6 +711,7 @@
         popTotal++;
         popTotalEl.textContent = popTotal;
         playPop();
+        addActivity();
         if (popTotal === 100) popTotalEl.textContent = popTotal + ' （一百连击成就达成！🏆）';
       });
       bubbleGrid.appendChild(b);
@@ -625,10 +739,167 @@
       setTimeout(() => s.remove(), 1400);
     }
     playHit();
+    addActivity();
     tearStage.style.fontSize = (38 + Math.random() * 10) + 'px';
     tearStage.style.transform = 'rotate(' + (Math.random() * 6 - 3) + 'deg)';
     setTimeout(() => tearStage.style.transform = '', 120);
   });
+
+  /* ============ 解压小管家 🐣 ============ */
+  const buddy = document.getElementById('buddy');
+  const buddyChat = document.getElementById('buddyChat');
+  const buddyText = document.getElementById('buddyText');
+  const buddyOptions = document.getElementById('buddyOptions');
+  const buddyBadge = document.getElementById('buddyBadge');
+
+  // 活跃度统计：每次互动 +1
+  let activity = 0;
+  let idleTimer = null;
+  let lastActivityAt = Date.now();
+  const triggeredChecks = new Set();
+
+  function addActivity(points = 1) {
+    activity += points;
+    lastActivityAt = Date.now();
+    resetIdleTimer();
+    // 里程碑检查
+    if (activity >= 5 && !triggeredChecks.has(5)) { triggeredChecks.add(5); buddyCheckIn('m5'); }
+    else if (activity >= 15 && !triggeredChecks.has(15)) { triggeredChecks.add(15); buddyCheckIn('m15'); }
+    else if (activity >= 30 && !triggeredChecks.has(30)) { triggeredChecks.add(30); buddyCheckIn('m30'); }
+    else if (activity >= 60 && !triggeredChecks.has(60)) { triggeredChecks.add(60); buddyCheckIn('m60'); }
+  }
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      if (!chatOpen) buddyCheckIn('idle');
+    }, 40000);
+  }
+  resetIdleTimer();
+
+  let chatOpen = false;
+  let hideTimeout = null;
+
+  function openChat() {
+    clearTimeout(hideTimeout);
+    buddy.classList.remove('hidden');
+    buddyChat.style.display = 'block';
+    chatOpen = true;
+  }
+  function closeChat(delayMs = 0) {
+    clearTimeout(hideTimeout);
+    hideTimeout = setTimeout(() => {
+      buddyChat.style.display = 'none';
+      chatOpen = false;
+      buddyBadge.style.display = 'none';
+      // 聊完就让小管家安静一会儿，7 秒后收起
+      hideTimeout = setTimeout(() => buddy.classList.add('hidden'), 7000);
+    }, delayMs);
+  }
+
+  const randomOf = arr => arr[Math.floor(Math.random() * arr.length)];
+  const progressLine = () => {
+    const parts = [];
+    if (popTotal > 0) parts.push(`戳了 ${popTotal} 个泡泡`);
+    if (score > 0) parts.push(`击败了 ${score} 只怪兽`);
+    if (activity > popTotal + score) parts.push('还在粉碎机里乱搅了一通');
+    return parts.length ? '刚才你' + parts.join('、') + '，火力不小嘛！' : '';
+  };
+
+  // 各类问候：里程碑 / 发呆 / 手动点击
+  const scripts = {
+    m5: {
+      text: () => `玩得怎么样？${progressLine()}有没有爽一点？😌`,
+      opts: [
+        { label: '爽多了！舒服～', reply: '那就好！心情按摩服务到位 ✨ 想继续玩也随时欢迎～' },
+        { label: '还不够解压 😤', reply: '好嘞！去「暴击小怪兽」狠狠点它，或者去「粉碎机」乱搅一通，包你过瘾！' },
+        { label: '想静静 🫧', reply: '那试试「深呼吸」吧，跟着气球吸气呼气，三轮下来整个人都松下来了～' }
+      ]
+    },
+    m15: {
+      text: () => `我看你${progressLine()}，这么猛！压力箱子是不是快清空了？📦`,
+      opts: [
+        { label: '快清空啦！', reply: '太棒了！给你颁发「解压达人」奖章 🏅 慢慢玩，不着急～' },
+        { label: '还剩不少…', reply: '没关系，慢慢来！也可以去「大喊一声」，把心里话写出来让它飞走，说不定会轻松些 💨' },
+        { label: '其实想聊聊天', reply: '我在呢 🐣 憋了一天的委屈，说不出来就写出来吧——「大喊一声」那栏随时等你。' }
+      ]
+    },
+    m30: {
+      text: () => `哇，已经互动 ${activity} 次了！你是把这里当拳击馆了吧 🥊`,
+      opts: [
+        { label: '哈哈哈确实', reply: '那就继续打！小管家给你递毛巾 🧖 累了记得喝口水～' },
+        { label: '压力实在太大', reply: '抱抱你 🫂 情绪能宣泄出来已经很厉害了。如果最近一直很累，今晚早点睡，明天会好一点的。' }
+      ]
+    },
+    m60: {
+      text: () => `${activity} 次互动了！解压大师就是你本师 👑`,
+      opts: [
+        { label: '玩够啦，撤！', reply: '收到！愿你今晚睡个好觉 🌙 随时回来找我玩哦～' },
+        { label: '还能再战！', reply: '好家伙，体力惊人！继续继续，泡泡纸管够 🫧' }
+      ]
+    },
+    idle: {
+      text: () => randomOf([
+        '发呆好一会儿啦～是不是有点累了？要不要捏两个泡泡提提神？🫧',
+        '偷偷看你半天了 👀 想不想去暴击一只小怪兽？它刚还在说我坏话！',
+        '有没有感觉好一点呀？累了就休息，想玩就玩～ 🐣'
+      ]),
+      opts: [
+        { label: '好呀，去玩！', reply: '冲鸭！💪 建议先去「捏泡泡纸」，戳破的瞬间最治愈～' },
+        { label: '就想静静躺着', reply: '没问题，躺着也是一种解压 😴 我就在这儿陪着你，不吵你啦。' },
+        { label: '别管我！', reply: '好嘞好嘞，我退下 🐣（但一直在角落里守护你哦）' }
+      ]
+    },
+    tap: {
+      text: () => randomOf([
+        '嘿嘿，戳到我啦～今天宣泄得还顺利吗？',
+        '有什么想对我说的吗？吐槽也行哦 🐣',
+        progressLine() || '找我有什么事呀？'
+      ]),
+      opts: [
+        { label: '今天爽翻了！', reply: '太好了！这份好心情请务必带回家保管好 ✨' },
+        { label: '还是有点烦…', reply: '烦的时候别硬扛～再去玩一轮「暴击小怪兽」，打完记得深呼吸收尾，效果加倍！' },
+        { label: '就想戳戳你', reply: '呜，那我白圆滚滚的身子就是给你戳的啦 😤（才怪，我很享受）' }
+      ]
+    }
+  };
+
+  function buddyCheckIn(type) {
+    if (chatOpen) return; // 正在聊就先不打断
+    const script = scripts[type];
+    if (!script) return;
+    openChat();
+    buddyText.textContent = script.text();
+    buddyOptions.innerHTML = '';
+    script.opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'chat-opt';
+      b.textContent = opt.label;
+      b.addEventListener('click', () => {
+        buddyText.textContent = opt.reply;
+        buddyOptions.innerHTML = '';
+        playPop();
+        closeChat(6000); // 回复后停留 6 秒自动收起
+      });
+      buddyOptions.appendChild(b);
+    });
+    ensureAudio();
+    playPop();
+  }
+
+  // 点击小鸡 = 随时找它聊天
+  document.getElementById('buddyAvatar').addEventListener('click', () => {
+    buddyBadge.style.display = 'none';
+    buddyCheckIn('tap');
+  });
+  document.getElementById('buddyClose').addEventListener('click', () => closeChat(0));
+
+  // 开场 6 秒后小管家先冒个泡打招呼
+  setTimeout(() => {
+    openChat();
+    buddyText.textContent = '嗨～我是解压小管家 🐣 想怎么发泄都行，我会时不时来关心你的！';
+    buddyOptions.innerHTML = '';
+    closeChat(8000);
+  }, 6000);
 </script>
 </body>
 </html>
